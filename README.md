@@ -14,7 +14,7 @@ A solução é composta por:
   - **Mosquitto**: recebe publicações e comandos MQTT.
   - **STH-Comet**: fornece dados históricos.
 
-Os arquivos principais da implementação estão em `Projeto_IoT_N2_certo/Projeto_IoT_N2_certo/Projeto_IoT_N2/`. O firmware está em `sketch_nov24b_copy_20261126190917/sketch_nov24b_copy_20261126190917.ino`.
+Os arquivos da aplicação web estão em `src/Projeto_IoT_N2/`. O firmware do ESP32 está em `firmware/esp32/leitura_esp.ino`, e os exemplos de configuração estão em `firmware/esp32/config.example.h`. A coleção de testes das APIs FIWARE está em `postman/N2_Supervisao_IoT_postman_collection.json`.
 
 ## 2. Contexto e objetivos
 
@@ -120,27 +120,31 @@ Não há dependência de banco SQL local implementada. O projeto não contém mi
 
 ```text
 README.md
-kickoff-n2-supervisao-iot (1).pdf
-5EC__EC-B10503_Eduardo_LP1 _PBL (1).docx
-Projeto_IoT_N2_certo/
-└── Projeto_IoT_N2_certo/
-    ├── ALTERACOES_E_TESTES.txt
-    ├── Projeto_IoT_N2.slnx
-    └── Projeto_IoT_N2/
-        ├── Controllers/
-        ├── DAO/
-        ├── Models/
-        ├── Servicos/
-        ├── Views/
-        ├── wwwroot/
-        ├── Properties/
-        ├── appsettings.json
-        ├── appsettings.Development.json
-        ├── Startup.cs
-        ├── Program.cs
-        └── Projeto_IoT_N2.csproj
-sketch_nov24b_copy_20261126190917/
-└── sketch_nov24b_copy_20261126190917.ino
+Projeto_IoT_N2.slnx
+postman/
+└── N2_Supervisao_IoT_postman_collection.json
+firmware/
+└── esp32/
+    ├── config.example.h
+    └── leitura_esp.ino
+docs/
+├── arquitetura.md
+├── configuracao-fiware.md
+└── instalacao.md
+src/
+└── Projeto_IoT_N2/
+    ├── Controllers/
+    ├── DAO/
+    ├── Models/
+    ├── Servicos/
+    ├── Views/
+    ├── wwwroot/
+    ├── Properties/
+    ├── appsettings.json
+    ├── appsettings.Development.json
+    ├── Startup.cs
+    ├── Program.cs
+    └── Projeto_IoT_N2.csproj
 ```
 
 ## 7. Fluxo de funcionamento
@@ -276,22 +280,23 @@ A propriedade `EntidadesProtegidas` existe no modelo de configuração, mas não
 ### Execução web
 
 ```powershell
-cd "Projeto_IoT_N2_certo\Projeto_IoT_N2_certo\Projeto_IoT_N2"
+cd "src\Projeto_IoT_N2"
 dotnet restore
 dotnet run
 ```
 
-O perfil `Projeto_IoT_N2` em `Properties/launchSettings.json` inicia em `http://localhost:5000`. A execução pelo IIS Express usa `http://localhost:41840`.
+O arquivo `src/Projeto_IoT_N2/Properties/launchSettings.json` define os perfis de execução. O projeto pode ser aberto pela solução `Projeto_IoT_N2.slnx` na raiz do repositório.
 
 Não há script Docker, compose, deploy automatizado ou arquivo de publicação configurado no diretório.
 
 ### Execução do firmware
 
-1. Abrir o `.ino` na Arduino IDE.
-2. Selecionar **ESP32 Dev Module**.
-3. Instalar PubSubClient, DHT sensor library e Adafruit Unified Sensor.
-4. Configurar rede, broker MQTT, API Key e device ID no início do arquivo.
-5. Fazer upload para o ESP32.
+1. Abrir `firmware/esp32/leitura_esp.ino` na Arduino IDE.
+2. Copiar `firmware/esp32/config.example.h` para o arquivo de configuração usado pelo firmware, se necessário para a versão do sketch.
+3. Selecionar **ESP32 Dev Module**.
+4. Instalar PubSubClient, DHT sensor library e Adafruit Unified Sensor.
+5. Configurar rede, broker MQTT, API Key e device ID no início do arquivo.
+6. Fazer upload para o ESP32.
 
 Os valores padrão devem ser conferidos contra o provisionamento real no IoT Agent. O firmware publica em `/<API_KEY>/<DEVICE_ID>/attrs` e assina `/<API_KEY>/<DEVICE_ID>/cmd`.
 
@@ -310,6 +315,28 @@ Os valores padrão devem ser conferidos contra o provisionamento real no IoT Age
 - Sem período, o histórico consulta os últimos registros configurados por atributo.
 - Datas da tela são convertidas para UTC antes da consulta ao STH.
 
+
+## Testes das APIs com Postman
+
+O repositório inclui `postman/N2_Supervisao_IoT_postman_collection.json`, com requisições organizadas para testar o ecossistema FIWARE:
+
+- verificação dos componentes Orion, IoT Agent UL e STH-Comet;
+- criação do service group e provisionamento de dispositivos;
+- criação da subscription para histórico;
+- simulação de telemetria por HTTP;
+- envio e acompanhamento de comandos de alerta;
+- consulta do histórico;
+- limpeza dos dados provisionados.
+
+Para utilizar:
+
+1. Importar o arquivo no Postman.
+2. Abrir a aba **Variables** da collection.
+3. Informar o IP público ou DNS da instância EC2 na variável `url`.
+4. Conferir `service`, `servicepath`, `apikey`, `device_id`, `entity_id` e `entity_type`.
+5. Executar as pastas na sequência indicada pela própria collection, começando pelo Health Check e pelo provisionamento.
+
+O servidor informado em `url` deve liberar as portas 1026 (Orion), 4041 (IoT Agent), 8666 (STH-Comet) e 1883 (Mosquitto), conforme a configuração de rede utilizada no laboratório.
 
 ## 15. Integrantes
 
