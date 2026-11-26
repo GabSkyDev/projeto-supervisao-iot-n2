@@ -1,0 +1,48 @@
+﻿@using Projeto_IoT_N2.Models
+@model System.Collections.Generic.List<Projeto_IoT_N2.Models.EntidadeViewModel>
+@{
+    ViewData["Title"] = "Entidades";
+}
+
+<h2>Entidades do Orion</h2>
+<p><a asp-action="Create" class="btn btn-success">Nova entidade</a></p>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr><th>ID</th><th>Tipo</th><th>Atributos</th><th>Última atualização</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model)
+            {
+                bool protegida = ConfiguracaoFiware.Atual.EhProtegida(e.Id);
+                <tr>
+                    <td>@e.Id</td>
+                    <td>@e.Tipo</td>
+                    <td>@string.Join(", ", e.Atributos.Select(a => a.Nome))</td>
+                    <td>@(e.DataAtualizacao.HasValue ? e.DataAtualizacao.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss") : "—")</td>
+                    <td class="text-nowrap">
+                        <a asp-action="Details" asp-route-entidadeId="@e.Id" class="btn btn-sm btn-info">Detalhes</a>
+                        @if (protegida)
+                        {
+                            <span class="badge badge-secondary">Protegida</span>
+                        }
+                        else
+                        {
+                            <a asp-action="Edit" asp-route-entidadeId="@e.Id" class="btn btn-sm btn-primary">Editar</a>
+                            <form asp-action="Delete" asp-route-entidadeId="@e.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Excluir a entidade @e.Id? O dispositivo no IoT Agent NÃO será removido.');">
+                                <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Nenhuma entidade encontrada.</p>
+}

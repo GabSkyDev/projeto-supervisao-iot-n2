@@ -1,0 +1,26 @@
+﻿@using Projeto_IoT_N2.Models
+@model Projeto_IoT_N2.Models.EntidadeViewModel
+@{
+    ViewData["Title"] = "Detalhes da entidade";
+    bool protegida = ConfiguracaoFiware.Atual.EhProtegida(Model.Id);
+}
+
+<h2>@Model.Id</h2>
+<p><b>Tipo:</b> @Model.Tipo</p>
+<p><b>Última atualização:</b> @(Model.DataAtualizacao.HasValue ? Model.DataAtualizacao.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss") : "—")</p>
+
+<table class="table table-sm">
+    <thead><tr><th>Atributo</th><th>Tipo</th><th>Valor</th></tr></thead>
+    <tbody>
+        @foreach (var a in Model.Atributos)
+        {
+            <tr><td>@a.Nome</td><td>@a.Tipo</td><td>@a.Valor</td></tr>
+        }
+    </tbody>
+</table>
+
+@if (!protegida)
+{
+    <a asp-action="Edit" asp-route-entidadeId="@Model.Id" class="btn btn-primary">Editar</a>
+}
+<a asp-action="Index" class="btn btn-secondary">Voltar</a>

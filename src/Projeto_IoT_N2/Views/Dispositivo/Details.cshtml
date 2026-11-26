@@ -1,0 +1,47 @@
+﻿@model Projeto_IoT_N2.Models.DispositivoViewModel
+@{
+    ViewData["Title"] = "Detalhes do dispositivo";
+}
+
+<h2>Dispositivo @Model.DeviceId</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Entidade no Orion</dt>
+    <dd class="col-sm-9">@Model.EntityName</dd>
+    <dt class="col-sm-3">Tipo da entidade</dt>
+    <dd class="col-sm-9">@Model.EntityType</dd>
+    <dt class="col-sm-3">Transporte / protocolo</dt>
+    <dd class="col-sm-9">@Model.Transporte / @Model.Protocolo</dd>
+    <dt class="col-sm-3">API Key</dt>
+    <dd class="col-sm-9">@Model.ApiKey</dd>
+    <dt class="col-sm-3">Tópico MQTT de medições</dt>
+    <dd class="col-sm-9"><code>/@Model.ApiKey/@Model.DeviceId/attrs</code></dd>
+</dl>
+
+<h5>Atributos</h5>
+<table class="table table-sm">
+    <thead><tr><th>object_id</th><th>Nome</th><th>Tipo</th></tr></thead>
+    <tbody>
+        @foreach (var a in Model.Atributos)
+        {
+            <tr><td>@a.ObjectId</td><td>@a.Nome</td><td>@a.Tipo</td></tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.Comandos.Any())
+{
+    <h5>Comandos</h5>
+    <table class="table table-sm">
+        <thead><tr><th>object_id</th><th>Nome</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.Comandos)
+            {
+                <tr><td>@c.ObjectId</td><td>@c.Nome</td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Edit" asp-route-id="@Model.DeviceId" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Voltar</a>

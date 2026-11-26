@@ -1,0 +1,110 @@
+﻿@model System.Collections.Generic.List<Projeto_IoT_N2.Models.DispositivoViewModel>
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div id="dashboard"
+     data-url-atual="@Url.Action("Atual")"
+     data-url-series="@Url.Action("Series")"
+     data-url-dispositivos="@Url.Action("Dispositivos")">
+
+    <h2>Dashboard IoT</h2>
+
+    <div class="card card-body mb-3">
+        <div class="form-row align-items-end">
+            <div class="form-group col-md-4">
+                <label for="deviceId">Dispositivo</label>
+                <select id="deviceId" class="form-control">
+                    @foreach (var d in Model)
+                    {
+                        <option value="@d.DeviceId">@d.DeviceId (@d.EntityName)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group col-md-3">
+                <label for="periodo">Período dos gráficos</label>
+                <select id="periodo" class="form-control">
+                    <option value="ultimos">Últimos registros</option>
+                    <option value="1h">Última hora (média por minuto)</option>
+                    <option value="24h">Últimas 24 horas (média por hora)</option>
+                    <option value="7d">Últimos 7 dias (média por hora)</option>
+                </select>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="form-check mb-2">
+                    <input type="checkbox" id="auto" class="form-check-input" checked />
+                    <label for="auto" class="form-check-label">Atualizar automaticamente (15 s)</label>
+                </div>
+            </div>
+            <div class="form-group col-md-2">
+                <button type="button" id="btnAtualizar" class="btn btn-primary btn-block">Atualizar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alerta"></div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">Nenhum dispositivo cadastrado. Cadastre um em <a asp-controller="Dispositivo" asp-action="Create">Dispositivos</a>.</div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-6 col-lg-3 mb-2">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="text-muted">Temperatura</div>
+                    <div class="h3 mb-0" id="vTemperatura">—</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-2">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="text-muted">Umidade</div>
+                    <div class="h3 mb-0" id="vUmidade">—</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-2">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="text-muted">Luminosidade</div>
+                    <div class="h3 mb-0" id="vLuminosidade">—</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-2">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="text-muted">Última atualização</div>
+                    <div class="font-weight-bold" id="vAtualizacao">—</div>
+                    <span class="badge badge-secondary" id="vSituacao">—</span>
+                    <div class="mt-2">
+                        <span class="text-muted">Alerta:</span> <span class="badge badge-secondary" id="vAlerta">—</span>
+                        <small class="text-muted" id="vAlertaInfo"></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-lg-4 mb-3"><div class="card card-body"><canvas id="gfTemperatura"></canvas></div></div>
+        <div class="col-lg-4 mb-3"><div class="card card-body"><canvas id="gfUmidade"></canvas></div></div>
+        <div class="col-lg-4 mb-3"><div class="card card-body"><canvas id="gfLuminosidade"></canvas></div></div>
+    </div>
+
+    <h5>Dispositivos</h5>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped">
+            <thead><tr><th>Dispositivo</th><th>Entidade</th><th>Última atualização</th><th>Situação</th></tr></thead>
+            <tbody id="tbDispositivos"></tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

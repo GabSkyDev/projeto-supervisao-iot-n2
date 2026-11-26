@@ -1,0 +1,65 @@
+﻿@model Projeto_IoT_N2.Models.DispositivoViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Dispositivo";
+    bool edicao = ViewBag.Operacao == "A";
+    var tipos = (System.Collections.Generic.List<SelectListItem>)ViewBag.TiposAtributo;
+}
+
+<h2>@(edicao ? "Editar dispositivo" : "Novo dispositivo")</h2>
+
+<form asp-action="Save" method="post">
+    <input type="hidden" name="Operacao" value="@ViewBag.Operacao" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-group">
+        <label asp-for="DeviceId"></label>
+        <input asp-for="DeviceId" class="form-control" readonly="@edicao" />
+        <span asp-validation-for="DeviceId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="EntityName"></label>
+        <input asp-for="EntityName" class="form-control" readonly="@edicao" placeholder="urn:ngsi-ld:Sensor:900" />
+        <span asp-validation-for="EntityName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="EntityType"></label>
+        <input asp-for="EntityType" class="form-control" readonly="@edicao" placeholder="Sensor" />
+        <span asp-validation-for="EntityType" class="text-danger"></span>
+    </div>
+
+    <h5>Atributos</h5>
+    <p class="text-muted">
+        <b>object_id</b> é a chave enviada na mensagem MQTT (ex.: <code>t</code>);
+        <b>nome</b> é o atributo na entidade do Orion (ex.: <code>temperature</code>).
+        Linhas em branco são ignoradas.
+    </p>
+    <table class="table table-sm">
+        <thead>
+            <tr><th>object_id</th><th>Nome</th><th>Tipo</th></tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Atributos.Count; i++)
+            {
+                <tr>
+                    <td><input asp-for="Atributos[i].ObjectId" class="form-control" /></td>
+                    <td><input asp-for="Atributos[i].Nome" class="form-control" /></td>
+                    <td>
+                        <select asp-for="Atributos[i].Tipo" asp-items="tipos" class="form-control">
+                            <option value="">--</option>
+                        </select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

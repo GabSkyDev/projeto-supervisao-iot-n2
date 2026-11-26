@@ -1,0 +1,40 @@
+﻿@using System.Linq
+@model Projeto_IoT_N2.Models.ConsultaMensagensViewModel
+
+@if (!string.IsNullOrWhiteSpace(Model.Aviso))
+{
+    <div class="alert alert-info">@Model.Aviso</div>
+}
+
+@if (Model.Mensagens.Any())
+{
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Registros encontrados</h5>
+        <span class="badge badge-secondary">@Model.Mensagens.Count registro(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-sm">
+            <thead class="thead-light">
+                <tr>
+                    <th>Data e hora de recebimento</th>
+                    @foreach (var atributo in Model.Atributos)
+                    {
+                        <th>@atributo</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var mensagem in Model.Mensagens)
+                {
+                    <tr>
+                        <td>@mensagem.DataRecebimento.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        @foreach (var atributo in Model.Atributos)
+                        {
+                            <td>@(mensagem.Valores.ContainsKey(atributo) ? mensagem.Valores[atributo] : "—")</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

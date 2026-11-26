@@ -1,0 +1,72 @@
+﻿@model Projeto_IoT_N2.Models.EntidadeViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Entidade";
+    bool edicao = ViewBag.Operacao == "A";
+    var tipos = (System.Collections.Generic.List<SelectListItem>)ViewBag.Tipos;
+}
+
+<h2>@(edicao ? "Editar entidade" : "Nova entidade")</h2>
+
+<form asp-action="Save" method="post">
+    <input type="hidden" name="Operacao" value="@ViewBag.Operacao" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="form-group">
+        <label asp-for="Id"></label>
+        <input asp-for="Id" class="form-control" readonly="@edicao" placeholder="urn:ngsi-ld:Sensor:900" />
+        <span asp-validation-for="Id" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Tipo"></label>
+        <input asp-for="Tipo" class="form-control" readonly="@edicao" placeholder="Sensor" />
+        <span asp-validation-for="Tipo" class="text-danger"></span>
+    </div>
+
+    <h5>Atributos</h5>
+    <p class="text-muted">Linhas em branco são ignoradas. Atributos de outros tipos (ex.: TimeInstant) aparecem somente para leitura.
+        Para remover um atributo, marque "Remover".</p>
+
+    <table class="table table-sm">
+        <thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Remover</th></tr></thead>
+        <tbody>
+            @for (int i = 0; i < Model.Atributos.Count; i++)
+            {
+                var a = Model.Atributos[i];
+                bool somenteLeitura = !a.EstaVazio() && !a.Editavel && !string.IsNullOrWhiteSpace(a.Tipo);
+                    <tr>
+                    @if (somenteLeitura)
+                    {
+                                <td><input asp-for="Atributos[i].Nome" class="form-control" readonly /></td>
+                                <td><input asp-for="Atributos[i].Tipo" class="form-control" readonly /></td>
+                                <td><input asp-for="Atributos[i].Valor" class="form-control" readonly /></td>
+                                <td></td>
+                    }
+                    else
+                    {
+                                <td><input asp-for="Atributos[i].Nome" class="form-control" /></td>
+                                <td>
+                                    <select asp-for="Atributos[i].Tipo" asp-items="tipos" class="form-control">
+                                        <option value="">--</option>
+                                    </select>
+                                </td>
+                                <td><input asp-for="Atributos[i].Valor" class="form-control" /></td>
+                                <td class="text-center">
+                            @if (edicao && !a.EstaVazio())
+                            {
+                                            <input asp-for="Atributos[i].Remover" type="checkbox" />
+                            }
+                                </td>
+                    }
+                    </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

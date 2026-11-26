@@ -1,0 +1,71 @@
+# Visual Studio / Visual Studio Code
+.vs/
+.vscode/
+*.suo
+*.user
+*.csproj.user
+*.sln.docstates
+*.vsidx
+
+# Arquivos de compilação .NET
+[Bb]in/
+[Oo]bj/
+out/
+dist/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Artefatos e índices locais
+*.cache
+*.bin
+*.pdb
+*.ilk
+*.log
+project.lock.json
+project.fragment.lock.json
+
+# Visual Studio caches
+DocumentLayout.json
+DocumentLayout.backup.json
+.dtbcache.v2
+.futdcache.v2
+applicationhost.config
+
+# Arduino / ESP32
+*.elf
+*.hex
+*.eep
+*.map
+.build/
+firmware/esp32/build/
+firmware/esp32/config.h
+
+# Configurações locais e credenciais
+appsettings.Local.json
+appsettings.Production.json
+appsettings.*.local.json
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Sistemas operacionais
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Arquivos temporários
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# Documentos administrativos descartados do repositório
+*.pdf
+*.doc
+*.docx

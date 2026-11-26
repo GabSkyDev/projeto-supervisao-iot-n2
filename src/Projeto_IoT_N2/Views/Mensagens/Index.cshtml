@@ -1,0 +1,46 @@
+﻿@model Projeto_IoT_N2.Models.ConsultaMensagensViewModel
+@{
+    ViewData["Title"] = "Consulta de mensagens IoT";
+}
+
+<h2>Consulta de mensagens IoT</h2>
+<p class="text-muted">Valores históricos recebidos dos dispositivos e armazenados pelo STH-Comet.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Aviso))
+
+{
+    <div class="alert alert-warning">@Model.Aviso</div>
+}
+
+<form id="formConsulta" data-url="@Url.Action("Consultar", "Mensagens")" class="card card-body mb-4">
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            <label for="deviceId">Dispositivo</label>
+            <select id="deviceId" class="form-control">
+                @foreach (var d in Model.Dispositivos)
+
+                {
+                    <option value="@d.DeviceId">@d.DeviceId (@d.EntityName)</option>
+                }
+            </select>
+        </div>
+        <div class="form-group col-md-3">
+            <label for="dataInicial">Data inicial</label>
+            <input id="dataInicial" type="datetime-local" class="form-control" />
+        </div>
+        <div class="form-group col-md-3">
+            <label for="dataFinal">Data final</label>
+            <input id="dataFinal" type="datetime-local" class="form-control" />
+        </div>
+        <div class="form-group col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary btn-block">Consultar</button>
+        </div>
+    </div>
+    <small class="form-text text-muted">Sem período, são exibidos os últimos registros de cada atributo.</small>
+</form>
+
+<div id="resultado"></div>
+
+@section Scripts {
+    <script src="~/js/mensagens.js" asp-append-version="true"></script>
+}

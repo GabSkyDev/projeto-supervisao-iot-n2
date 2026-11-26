@@ -1,0 +1,57 @@
+﻿@using Projeto_IoT_N2.Models
+@model System.Collections.Generic.List<Projeto_IoT_N2.Models.DispositivoViewModel>
+@{
+    ViewData["Title"] = "Dispositivos IoT";
+}
+
+<h2>Dispositivos IoT</h2>
+<p>
+    <a asp-action="Create" class="btn btn-success">Novo dispositivo</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Entidade</th>
+            <th>Tipo</th>
+            <th>Transporte</th>
+            <th>Atributos</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+
+        {
+            <tr>
+                <td>@d.DeviceId</td>
+                <td>@d.EntityName</td>
+                <td>@d.EntityType</td>
+                <td>@d.Transporte</td>
+                <td>@string.Join(", ", d.Atributos.Select(a => a.Nome))</td>
+                <td class="text-nowrap">
+                    <a asp-action="Details" asp-route-id="@d.DeviceId" class="btn btn-sm btn-info">Detalhes</a>
+                    @if (ConfiguracaoFiware.Atual.EhProtegida(d.EntityName))
+                    {
+                        <span class="badge badge-secondary">Protegido</span>
+                    }
+                    else
+                    {
+                        <a asp-action="Edit" asp-route-id="@d.DeviceId" class="btn btn-sm btn-primary">Editar</a>
+                        <form asp-action="Delete" asp-route-id="@d.DeviceId" method="post" class="d-inline"
+                              onsubmit="return confirm('Excluir o dispositivo @d.DeviceId e a entidade correspondente no Orion?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+
+{
+    <p class="text-muted">Nenhum dispositivo cadastrado.</p>
+}
